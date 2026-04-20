@@ -57,7 +57,7 @@ export function OptimizerApp() {
 
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           {/* Left panel */}
-          <div className="flex flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-5">
             <DropZone
               selectedFile={selectedFile}
               dragActive={dragActive}
@@ -76,7 +76,7 @@ export function OptimizerApp() {
           </div>
 
           {/* Right panel */}
-          <aside className="flex flex-col gap-5">
+          <aside className="flex min-w-0 flex-col gap-5">
             <ProgressPanel
               metrics={metrics}
               phase={phase}

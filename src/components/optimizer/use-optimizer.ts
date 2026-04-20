@@ -238,6 +238,8 @@ export function useOptimizer() {
     };
 
     const schedule = () => {
+      if (cancelledRunRef.current === runId) return;
+
       const estimateConcurrency = (bytes: number) => {
         const base = Math.min(4, navigator.hardwareConcurrency || 2);
         if (bytes > 180 * 1024 * 1024) return 1;

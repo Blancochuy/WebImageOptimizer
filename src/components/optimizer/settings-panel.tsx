@@ -61,13 +61,16 @@ export function SettingsPanel({
         </div>
 
         {/* Quality slider */}
-        <div>
+        <div className={cn(
+          "transition-opacity duration-300",
+          settings.lossless && losslessAvailable ? "opacity-30 pointer-events-none" : "opacity-100"
+        )}>
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
               Calidad
             </p>
             <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--ink)]">
-              {settings.quality}
+              {settings.lossless && losslessAvailable ? "MAX" : settings.quality}
             </span>
           </div>
           <div className="mt-4">
@@ -76,7 +79,7 @@ export function SettingsPanel({
               min="10"
               max="100"
               value={settings.quality}
-              disabled={isRunning}
+              disabled={isRunning || (settings.lossless && losslessAvailable)}
               onChange={(e) => setSettings({ ...settings, quality: parseInt(e.target.value) })}
               className="range-input"
             />
@@ -92,34 +95,55 @@ export function SettingsPanel({
 
       {/* Switches */}
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-        <label className="flex cursor-pointer items-center gap-3 group">
-          <input
-            type="checkbox"
-            checked={settings.preserveExif}
-            disabled={isRunning}
-            onChange={(e) => setSettings({ ...settings, preserveExif: e.target.checked })}
-            className="checkbox-input"
-          />
-          <span className="text-[13px] font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink)] transition-colors">
-            Preservar EXIF
-          </span>
-        </label>
+        <div className="flex items-center gap-3">
+          <label className="flex cursor-pointer items-center gap-3 group">
+            <input
+              type="checkbox"
+              checked={settings.preserveExif}
+              disabled={isRunning}
+              onChange={(e) => setSettings({ ...settings, preserveExif: e.target.checked })}
+              className="checkbox-input"
+            />
+            <span className="text-[13px] font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink)] transition-colors">
+              Conservar metadatos
+            </span>
+          </label>
+          <div 
+            className="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-[var(--border)] text-[10px] font-bold text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)] transition-colors"
+            data-tooltip="Mantiene fecha, ubicación y ajustes de cámara"
+          >
+            ?
+          </div>
+        </div>
 
-        <label className={cn(
-          "flex items-center gap-3 group transition-opacity",
-          !losslessAvailable ? "cursor-not-allowed opacity-40" : "cursor-pointer"
-        )}>
-          <input
-            type="checkbox"
-            checked={settings.lossless && losslessAvailable}
-            disabled={isRunning || !losslessAvailable}
-            onChange={(e) => setSettings({ ...settings, lossless: e.target.checked })}
-            className="checkbox-input"
-          />
-          <span className="text-[13px] font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink)] transition-colors">
-            Modo sin pérdida
-          </span>
-        </label>
+        <div className="flex items-center gap-3">
+          <label className={cn(
+            "flex items-center gap-3 group transition-opacity",
+            !losslessAvailable ? "cursor-not-allowed opacity-40" : "cursor-pointer"
+          )}>
+            <input
+              type="checkbox"
+              checked={settings.lossless && losslessAvailable}
+              disabled={isRunning || !losslessAvailable}
+              onChange={(e) => setSettings({ ...settings, lossless: e.target.checked })}
+              className="checkbox-input"
+            />
+            <span className="text-[13px] font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink)] transition-colors">
+              Calidad idéntica
+            </span>
+          </label>
+          <div 
+            className={cn(
+              "flex h-4 w-4 items-center justify-center rounded-full border text-[10px] font-bold transition-colors",
+              !losslessAvailable 
+                ? "border-[var(--border)] text-[var(--ink-muted)] opacity-40 cursor-not-allowed" 
+                : "border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)] cursor-help"
+            )}
+            data-tooltip={losslessAvailable ? "Comprime sin perder un solo pixel (WebP/AVIF)" : "No disponible para JPEG"}
+          >
+            ?
+          </div>
+        </div>
       </div>
     </section>
   );

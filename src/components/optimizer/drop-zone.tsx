@@ -99,7 +99,7 @@ export function DropZone({
         </div>
 
         <div>
-          <p className="text-lg font-medium tracking-[-0.02em] text-[var(--ink)]">
+          <p className="truncate text-lg font-medium tracking-[-0.02em] text-[var(--ink)]" title={selectedFile?.name}>
             {selectedFile ? selectedFile.name : "Arrastra un ZIP o haz clic"}
           </p>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
@@ -108,7 +108,7 @@ export function DropZone({
         </div>
 
         <div className={cn(
-          "flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm transition-all",
+          "flex h-[46px] items-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm transition-all",
           phase === "error"
             ? "border-[var(--danger-soft)] bg-[var(--danger-soft)] text-[var(--danger)]"
             : "border-[var(--border)] bg-[var(--surface-raised)] text-[var(--ink-secondary)]"
