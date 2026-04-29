@@ -46,3 +46,5 @@ next-env.d.ts
 .kiro/
 .windsurf/
 skills-lock.json
+
+.vercel
