@@ -20,6 +20,7 @@ export interface ValidationSummary {
 }
 
 export const INITIAL_SETTINGS: OptimizationSettings = {
+  autoMode: true,
   outputFormat: "jpeg",
   quality: 76,
   preserveExif: true,

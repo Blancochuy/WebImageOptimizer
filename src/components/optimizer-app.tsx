@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useOptimizer } from "./optimizer/use-optimizer";
 import { Header } from "./optimizer/header";
 import { Footer } from "./optimizer/footer";
@@ -26,6 +27,7 @@ function computeProgress(metrics: ProcessingMetrics, phase: ProcessingPhase) {
 }
 
 export function OptimizerApp() {
+  const autoStartKeyRef = useRef<string | null>(null);
   const {
     selectedFile,
     settings,
@@ -47,8 +49,27 @@ export function OptimizerApp() {
   const progress = computeProgress(metrics, phase);
   const canOptimize = !!(validation?.metrics.supportedImages) && !isRunning && phase !== "reading";
 
+  useEffect(() => {
+    if (!settings.autoMode) return;
+    if (phase !== "validated") return;
+    if (!validation?.metrics.supportedImages) return;
+    if (isRunning) return;
+
+    const key = `${selectedFile?.name ?? ""}:${selectedFile?.size ?? 0}:${validation.metrics.supportedImages}`;
+    if (autoStartKeyRef.current === key) return;
+    autoStartKeyRef.current = key;
+
+    runOptimization();
+  }, [isRunning, phase, runOptimization, selectedFile?.name, selectedFile?.size, settings.autoMode, validation]);
+
+  useEffect(() => {
+    if (phase === "idle" || phase === "reading" || phase === "error") {
+      autoStartKeyRef.current = null;
+    }
+  }, [phase]);
+
   return (
-    <main className="relative min-h-[100dvh] overflow-hidden">
+    <main className="relative min-h-screen">
       {/* Background texture */}
       <div className="pointer-events-none fixed inset-0 fine-grid opacity-[0.6]" />
 

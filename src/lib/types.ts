@@ -14,6 +14,7 @@ export type ProcessingPhase =
 export type IssueLevel = "info" | "warning" | "error";
 
 export interface OptimizationSettings {
+  autoMode: boolean;
   outputFormat: OutputFormat;
   quality: number;
   preserveExif: boolean;

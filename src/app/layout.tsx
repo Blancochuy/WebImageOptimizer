@@ -13,10 +13,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Client-Side Bulk Image Optimizer",
+  title: "Optimizador de imágenes",
   description:
-    "Optimiza lotes de imágenes desde un ZIP local con procesamiento en el navegador, workers y codecs WASM.",
+    "Comprime y convierte imágenes en lote directamente en tu navegador. Sin subir archivos a ningún servidor.",
 };
+
 
 export default function RootLayout({
   children,

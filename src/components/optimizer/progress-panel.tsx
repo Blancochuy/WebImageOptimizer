@@ -46,7 +46,7 @@ export function ProgressPanel({
   const savingsLabel =
     metrics.finalBytes > 0 && metrics.processedFiles > 0
       ? formatRatio(metrics.originalBytes, metrics.finalBytes)
-      : "—";
+      : "0%";
 
   return (
     <section
@@ -78,7 +78,7 @@ export function ProgressPanel({
       {/* Progress bar */}
       <div className="mb-8 h-2 overflow-hidden rounded-full bg-[var(--surface-muted)]">
         <div
-          className="h-full bg-[var(--ink)] transition-all duration-500 ease-out"
+          className="h-full bg-[var(--accent)] transition-all duration-500 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -86,7 +86,7 @@ export function ProgressPanel({
       {/* Stats grid */}
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Original" value={bytesToSize(metrics.originalBytes)} />
-        <Stat label="Final" value={metrics.finalBytes > 0 ? bytesToSize(metrics.finalBytes) : "—"} />
+        <Stat label="Final" value={metrics.finalBytes > 0 ? bytesToSize(metrics.finalBytes) : "..."} />
         <Stat label="Ahorro" value={savingsLabel} highlight={metrics.finalBytes > 0} />
       </div>
 
@@ -99,11 +99,11 @@ export function ProgressPanel({
           className={cn(
             "flex h-11 flex-1 items-center justify-center rounded-xl font-semibold transition-all",
             canOptimize
-              ? "bg-[var(--ink)] text-white shadow-lg shadow-black/10 hover:translate-y-[-1px] hover:shadow-black/20"
+              ? "bg-[var(--accent)] text-white shadow-lg shadow-indigo-500/20 hover:translate-y-[-1px] hover:shadow-indigo-500/30 active:scale-[0.98]"
               : "cursor-not-allowed bg-[var(--surface-muted)] text-[var(--ink-muted)]"
           )}
         >
-          {isRunning ? "Optimizando..." : "Optimizar"}
+          {isRunning ? "Procesando..." : "Optimizar imágenes"}
         </button>
 
         <button
