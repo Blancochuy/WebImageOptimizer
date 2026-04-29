@@ -8,7 +8,7 @@ interface DownloadsPanelProps {
 }
 
 export function DownloadsPanel({ downloads }: DownloadsPanelProps) {
-  if (!downloads?.zipUrl && !downloads?.logUrl) return null;
+  if (!downloads?.artifactUrl && !downloads?.logUrl) return null;
 
   return (
     <section
@@ -18,13 +18,13 @@ export function DownloadsPanel({ downloads }: DownloadsPanelProps) {
         Descargas
       </p>
       <div className="flex flex-col gap-3">
-        {downloads.zipUrl && (
+        {downloads.artifactUrl && (
           <a
-            href={downloads.zipUrl}
-            download={downloads.zipName}
+            href={downloads.artifactUrl}
+            download={downloads.artifactName}
             className="flex items-center justify-between rounded-xl border border-[var(--accent-soft)] bg-[var(--accent-soft)] px-5 py-3.5 text-[13px] font-semibold text-[var(--accent)] transition-all hover:bg-[var(--accent)] hover:text-white"
           >
-            <span>Descargar ZIP optimizado</span>
+            <span>{downloads.isZip ? "Descargar ZIP optimizado" : "Descargar imagen"}</span>
             <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none">
               <path d="M8 2v10m-4-4l4 4 4-4M2 14h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

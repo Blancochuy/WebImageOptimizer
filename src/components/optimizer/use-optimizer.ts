@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type {
   IssueEntry,
+  SupportedInputFormat,
   OutputFormat,
   ProcessingMetrics,
   ProcessingPhase,
@@ -37,12 +38,12 @@ type EncodePlan = {
 };
 
 export function useOptimizer() {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [inputFiles, setInputFiles] = useState<File[]>([]);
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
   const [phase, setPhase] = useState<ProcessingPhase>("idle");
   const [metrics, setMetrics] = useState<ProcessingMetrics>(createInitialMetrics);
   const [issues, setIssues] = useState<IssueEntry[]>([]);
-  const [currentTask, setCurrentTask] = useState("Selecciona un ZIP para empezar");
+  const [currentTask, setCurrentTask] = useState("Selecciona archivos para empezar");
   const [downloads, setDownloads] = useState<DownloadArtifacts | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [validation, setValidation] = useState<ValidationSummary | null>(null);
@@ -64,50 +65,78 @@ export function useOptimizer() {
 
   useEffect(() => {
     return () => {
-      if (downloadsRef.current?.zipUrl) URL.revokeObjectURL(downloadsRef.current.zipUrl);
+      if (downloadsRef.current?.artifactUrl) URL.revokeObjectURL(downloadsRef.current.artifactUrl);
       if (downloadsRef.current?.logUrl) URL.revokeObjectURL(downloadsRef.current.logUrl);
     };
   }, []);
 
-  async function validateZip(file: File) {
-    if (!file.name.toLowerCase().endsWith(".zip")) {
-      setIssues([{ level: "error", message: "Solo se aceptan archivos .zip." }]);
-      setValidation(null);
-      setPhase("error");
-      return;
-    }
+  async function validateInputFiles(files: File[]) {
+    if (!files.length) return;
 
     setPhase("reading");
-    setCurrentTask("Inspeccionando el archivo...");
+    setCurrentTask("Inspeccionando archivos...");
     setIssues([]);
     setDownloads(null);
 
-    if (downloadsRef.current?.zipUrl) URL.revokeObjectURL(downloadsRef.current.zipUrl);
+    if (downloadsRef.current?.artifactUrl) URL.revokeObjectURL(downloadsRef.current.artifactUrl);
     if (downloadsRef.current?.logUrl) URL.revokeObjectURL(downloadsRef.current.logUrl);
     downloadsRef.current = null;
 
     try {
-      const bytes = await readFileAsUint8Array(file, (loadedBytes) => {
-        setMetrics((current) => ({
-          ...current,
-          originalBytes: file.size,
-          bytesRead: loadedBytes,
-        }));
-      });
+      const isSingleZip = files.length === 1 && files[0].name.toLowerCase().endsWith(".zip");
+      let entries: ZipArchiveEntry[] = [];
+      let totalOriginalBytes = 0;
 
-      const entries = unzipEntries(bytes);
-      if (!entries.length) {
-        setIssues([{ level: "error", message: "El ZIP esta vacio." }]);
-        setValidation(null);
-        setPhase("error");
-        return;
+      if (isSingleZip) {
+        const file = files[0];
+        const bytes = await readFileAsUint8Array(file, (loadedBytes) => {
+          setMetrics((current) => ({
+            ...current,
+            originalBytes: file.size,
+            bytesRead: loadedBytes,
+          }));
+        });
+        entries = unzipEntries(bytes);
+        totalOriginalBytes = file.size;
+        if (!entries.length) {
+          throw new Error("El ZIP está vacío.");
+        }
+      } else {
+        for (const file of files) {
+          if (file.name.toLowerCase().endsWith(".zip")) {
+            setIssues((prev) => [...prev, { level: "warning", message: `El archivo ${file.name} es un ZIP. Por favor sube un solo ZIP o múltiples imágenes sueltas, no mezclado.` }]);
+            continue;
+          }
+          
+          const bytes = await readFileAsUint8Array(file);
+          
+          let inputFormat: SupportedInputFormat | undefined;
+          const mime = file.type.toLowerCase();
+          if (mime === "image/jpeg" || file.name.match(/\.(jpg|jpeg)$/i)) inputFormat = "jpeg";
+          else if (mime === "image/png" || file.name.match(/\.png$/i)) inputFormat = "png";
+          else if (mime === "image/webp" || file.name.match(/\.webp$/i)) inputFormat = "webp";
+          else if (mime === "image/avif" || file.name.match(/\.avif$/i)) inputFormat = "avif";
+
+          entries.push({
+            path: file.name,
+            data: bytes,
+            inputFormat,
+            originalSize: bytes.byteLength,
+            supported: !!inputFormat
+          });
+          totalOriginalBytes += bytes.byteLength;
+        }
+        
+        if (!entries.length) {
+           throw new Error("No se encontraron imágenes válidas.");
+        }
       }
 
       const supportedImages = entries.filter((entry) => entry.supported).length;
-      const nextIssues = summarizeWarnings(file.size, entries.length);
+      const nextIssues = summarizeWarnings(totalOriginalBytes, entries.length);
 
       if (!supportedImages) {
-        nextIssues.push({ level: "warning", message: "No se encontraron imagenes compatibles." });
+        nextIssues.push({ level: "warning", message: "No se encontraron imágenes compatibles." });
       }
 
       const nextMetrics: ProcessingMetrics = {
@@ -116,7 +145,7 @@ export function useOptimizer() {
         processedFiles: 0,
         originalBytes: entries.reduce((total, entry) => total + entry.originalSize, 0),
         finalBytes: 0,
-        bytesRead: file.size,
+        bytesRead: totalOriginalBytes,
       };
 
       setMetrics(nextMetrics);
@@ -126,7 +155,7 @@ export function useOptimizer() {
       setCurrentTask(
         supportedImages
           ? `${supportedImages} imagen${supportedImages === 1 ? "" : "es"} lista${supportedImages === 1 ? "" : "s"} para optimizar`
-          : "No hay imagenes compatibles",
+          : "No hay imágenes compatibles",
       );
     } catch (error) {
       setIssues([
@@ -134,20 +163,21 @@ export function useOptimizer() {
           level: "error",
           message:
             error instanceof Error
-              ? `No fue posible leer el ZIP: ${error.message}`
-              : "No fue posible leer el ZIP.",
+              ? `Error al leer: ${error.message}`
+              : "No fue posible procesar los archivos.",
         },
       ]);
       setValidation(null);
       setPhase("error");
-      setCurrentTask("Error al leer el archivo");
+      setCurrentTask("Error al leer archivos");
     }
   }
 
-  function selectFile(file: File | null) {
-    if (!file) return;
-    setSelectedFile(file);
-    void validateZip(file);
+  function selectFiles(files: FileList | File[] | null) {
+    if (!files || files.length === 0) return;
+    const filesArray = Array.from(files);
+    setInputFiles(filesArray);
+    void validateInputFiles(filesArray);
   }
 
   function cancelProcessing() {
@@ -304,27 +334,41 @@ export function useOptimizer() {
     };
 
     const finalize = (finalIssues: IssueEntry[], finalMetrics: ProcessingMetrics) => {
-      const logBlob = new Blob([buildLogText(selectedFile!.name, finalMetrics, finalIssues)], {
+      const baseName = inputFiles.length === 1 ? inputFiles[0].name : "lote_imagenes";
+      
+      const logBlob = new Blob([buildLogText(baseName, finalMetrics, finalIssues)], {
         type: "text/plain;charset=utf-8",
       });
 
-      let zipUrl = "";
-      let zipName = "";
+      let artifactUrl = "";
+      let artifactName = "";
+      let isZip = true;
+      
       if (cancelledRunRef.current !== runId) {
-        const zipBytes = zipEntries(outputEntries);
-        const zipBuffer = new ArrayBuffer(zipBytes.byteLength);
-        new Uint8Array(zipBuffer).set(zipBytes);
-        zipUrl = createObjectUrl(new Blob([zipBuffer], { type: "application/zip" }));
-        zipName = makeDownloadFilename(selectedFile!.name, "_optimized.zip");
+        if (outputEntries.length === 1 && (inputFiles.length === 1 && !inputFiles[0].name.toLowerCase().endsWith('.zip'))) {
+          const entry = outputEntries[0];
+          const blob = new Blob([entry.data.buffer as ArrayBuffer]);
+          artifactUrl = createObjectUrl(blob);
+          artifactName = entry.path;
+          isZip = false;
+        } else {
+          const zipBytes = zipEntries(outputEntries);
+          const zipBuffer = new ArrayBuffer(zipBytes.byteLength);
+          new Uint8Array(zipBuffer).set(zipBytes);
+          artifactUrl = createObjectUrl(new Blob([zipBuffer], { type: "application/zip" }));
+          artifactName = makeDownloadFilename(baseName, "_optimized.zip");
+          isZip = true;
+        }
       }
 
-      if (downloadsRef.current?.zipUrl) URL.revokeObjectURL(downloadsRef.current.zipUrl);
+      if (downloadsRef.current?.artifactUrl) URL.revokeObjectURL(downloadsRef.current.artifactUrl);
       if (downloadsRef.current?.logUrl) URL.revokeObjectURL(downloadsRef.current.logUrl);
 
       const artifact: DownloadArtifacts = {
-        zipName,
-        zipUrl,
-        logName: makeDownloadFilename(selectedFile!.name, "_log.txt"),
+        artifactName,
+        artifactUrl,
+        isZip,
+        logName: makeDownloadFilename(baseName, "_log.txt"),
         logUrl: createObjectUrl(logBlob),
       };
       downloadsRef.current = artifact;
@@ -495,7 +539,7 @@ export function useOptimizer() {
   }
 
   return {
-    selectedFile,
+    inputFiles,
     settings,
     setSettings,
     phase,
@@ -507,7 +551,7 @@ export function useOptimizer() {
     setDragActive,
     validation,
     isRunning,
-    selectFile,
+    selectFiles,
     cancelProcessing,
     runOptimization,
   };

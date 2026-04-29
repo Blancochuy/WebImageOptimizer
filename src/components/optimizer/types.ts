@@ -8,8 +8,9 @@ import type {
 } from "@/lib/types";
 
 export interface DownloadArtifacts {
-  zipName: string;
-  zipUrl: string;
+  artifactName: string;
+  artifactUrl: string;
+  isZip: boolean;
   logName: string;
   logUrl: string;
 }
@@ -36,8 +37,8 @@ export const FORMAT_COPY: Record<OutputFormat, { label: string; detail: string }
 export function getPhaseLabel(phase: ProcessingPhase) {
   switch (phase) {
     case "idle":      return "Listo";
-    case "validated": return "ZIP cargado";
-    case "reading":   return "Leyendo ZIP";
+    case "validated": return "Archivos cargados";
+    case "reading":   return "Leyendo archivos";
     case "processing":return "Procesando";
     case "packaging": return "Empaquetando";
     case "finished":  return "Completado";

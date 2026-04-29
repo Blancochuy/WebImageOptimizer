@@ -42,22 +42,27 @@ function StatusDot({ phase }: { phase: ProcessingPhase }) {
 }
 
 interface DropZoneProps {
-  selectedFile: File | null;
+  inputFiles: File[];
   dragActive: boolean;
   setDragActive: (active: boolean) => void;
-  onFileSelect: (file: File | null) => void;
+  onFilesSelect: (files: FileList | null) => void;
   phase: ProcessingPhase;
   currentTask: string;
 }
 
 export function DropZone({
-  selectedFile,
+  inputFiles,
   dragActive,
   setDragActive,
-  onFileSelect,
+  onFilesSelect,
   phase,
   currentTask
 }: DropZoneProps) {
+  const totalSize = inputFiles.reduce((acc, f) => acc + f.size, 0);
+  const displayName = inputFiles.length > 1 
+    ? `${inputFiles.length} archivos seleccionados` 
+    : inputFiles.length === 1 ? inputFiles[0].name : "Arrastra un ZIP o imágenes";
+
   return (
     <section
       className={cn(
@@ -70,14 +75,15 @@ export function DropZone({
       onDragEnter={(e) => { e.preventDefault(); setDragActive(true); }}
       onDragOver={(e)  => { e.preventDefault(); setDragActive(true); }}
       onDragLeave={(e) => { e.preventDefault(); setDragActive(false); }}
-      onDrop={(e)      => { e.preventDefault(); setDragActive(false); onFileSelect(e.dataTransfer.files.item(0)); }}
+      onDrop={(e)      => { e.preventDefault(); setDragActive(false); onFilesSelect(e.dataTransfer.files); }}
     >
       <label className="flex min-h-[260px] cursor-pointer flex-col justify-between p-10">
         <input
           type="file"
-          accept=".zip,application/zip"
+          accept=".zip,image/jpeg,image/png,image/webp,image/avif"
+          multiple
           className="sr-only"
-          onChange={(event) => onFileSelect(event.target.files?.item(0) ?? null)}
+          onChange={(event) => onFilesSelect(event.target.files)}
         />
 
         <div className="flex items-start justify-between gap-4">
@@ -91,16 +97,16 @@ export function DropZone({
               <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          {selectedFile ? (
+          {inputFiles.length > 0 ? (
             <div className="rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--ink-muted)]">
-              {bytesToSize(selectedFile.size)}
+              {bytesToSize(totalSize)}
             </div>
           ) : null}
         </div>
 
         <div>
-          <p className="truncate text-lg font-medium tracking-[-0.02em] text-[var(--ink)]" title={selectedFile?.name}>
-            {selectedFile ? selectedFile.name : "Arrastra un ZIP o haz clic"}
+          <p className="truncate text-lg font-medium tracking-[-0.02em] text-[var(--ink)]" title={inputFiles.length === 1 ? inputFiles[0].name : undefined}>
+            {displayName}
           </p>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             JPEG · PNG · WebP · AVIF

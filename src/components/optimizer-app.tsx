@@ -29,7 +29,7 @@ function computeProgress(metrics: ProcessingMetrics, phase: ProcessingPhase) {
 export function OptimizerApp() {
   const autoStartKeyRef = useRef<string | null>(null);
   const {
-    selectedFile,
+    inputFiles,
     settings,
     setSettings,
     phase,
@@ -41,7 +41,7 @@ export function OptimizerApp() {
     setDragActive,
     validation,
     isRunning,
-    selectFile,
+    selectFiles,
     cancelProcessing,
     runOptimization,
   } = useOptimizer();
@@ -55,12 +55,13 @@ export function OptimizerApp() {
     if (!validation?.metrics.supportedImages) return;
     if (isRunning) return;
 
-    const key = `${selectedFile?.name ?? ""}:${selectedFile?.size ?? 0}:${validation.metrics.supportedImages}`;
+    const totalSize = inputFiles.reduce((acc, f) => acc + f.size, 0);
+    const key = `${inputFiles.length}:${totalSize}:${validation.metrics.supportedImages}`;
     if (autoStartKeyRef.current === key) return;
     autoStartKeyRef.current = key;
 
     runOptimization();
-  }, [isRunning, phase, runOptimization, selectedFile?.name, selectedFile?.size, settings.autoMode, validation]);
+  }, [isRunning, phase, runOptimization, inputFiles, settings.autoMode, validation]);
 
   useEffect(() => {
     if (phase === "idle" || phase === "reading" || phase === "error") {
@@ -80,10 +81,10 @@ export function OptimizerApp() {
           {/* Left panel */}
           <div className="flex min-w-0 flex-col gap-5">
             <DropZone
-              selectedFile={selectedFile}
+              inputFiles={inputFiles}
               dragActive={dragActive}
               setDragActive={setDragActive}
-              onFileSelect={selectFile}
+              onFilesSelect={selectFiles}
               phase={phase}
               currentTask={currentTask}
             />
