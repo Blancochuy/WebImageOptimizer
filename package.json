@@ -1,5 +1,6 @@
 {
-  "name": "web-images-optimization-app",
+  "name": "local-image-optimizer",
+  "description": "Browser-based image compression and conversion without server uploads.",
   "version": "0.1.0",
   "private": true,
   "scripts": {

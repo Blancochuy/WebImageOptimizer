@@ -1,5 +1,4 @@
 import type {
-  IssueEntry,
   OptimizationSettings,
   OutputFormat,
   ProcessingMetrics,

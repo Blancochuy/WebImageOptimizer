@@ -1,7 +1,7 @@
 export function Footer() {
   return (
     <footer className="mt-14 flex flex-col items-center justify-center gap-2 text-[11px] text-[var(--ink-muted)]">
-      <span>Procesamiento 100% privado en el navegador · Sin servidor</span>
+      <span>Procesamiento 100% privado en el navegador | Sin servidor</span>
       <a 
         href="https://github.com/blancochuy" 
         target="_blank" 

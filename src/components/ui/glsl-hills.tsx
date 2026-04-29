@@ -22,8 +22,7 @@ const GLSLHills: React.FC<GLSLHillsProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const requestRef = useRef<number>();
-  const planeRef = useRef<any>();
+  const requestRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -182,7 +181,6 @@ const GLSLHills: React.FC<GLSLHillsProps> = ({
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 10000);
     const clock = new THREE.Clock();
     const plane = new Plane();
-    planeRef.current = plane;
 
     const resize = () => {
       const canvas = canvasRef.current;
@@ -221,7 +219,7 @@ const GLSLHills: React.FC<GLSLHillsProps> = ({
 
     return () => {
       window.removeEventListener('resize', resize);
-      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+      if (requestRef.current !== null) cancelAnimationFrame(requestRef.current);
     };
   }, [cameraZ, planeSize, speed, isPaused]);
 

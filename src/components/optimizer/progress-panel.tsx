@@ -36,7 +36,6 @@ interface ProgressPanelProps {
 
 export function ProgressPanel({
   metrics,
-  phase,
   progress,
   isRunning,
   canOptimize,

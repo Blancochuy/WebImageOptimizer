@@ -13,9 +13,32 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Optimizador de imágenes",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
+  title: "Local Image Optimizer",
   description:
-    "Comprime y convierte imágenes en lote directamente en tu navegador. Sin subir archivos a ningún servidor.",
+    "Compress and convert image batches directly in your browser without uploading files to a server.",
+  keywords: [
+    "image optimizer",
+    "browser image compression",
+    "AVIF converter",
+    "WebP converter",
+    "Next.js portfolio project",
+  ],
+  creator: "Chuy Blanco",
+  openGraph: {
+    title: "Local Image Optimizer",
+    description:
+      "Private browser-based image compression and conversion for JPEG, PNG, WebP, and AVIF.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Local Image Optimizer",
+    description:
+      "Private browser-based image compression and conversion for JPEG, PNG, WebP, and AVIF.",
+  },
 };
 
 
