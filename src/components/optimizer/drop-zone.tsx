@@ -69,7 +69,7 @@ export function DropZone({
         "rise-in rounded-2xl border-2 border-dashed transition-all duration-300",
         dragActive
           ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-          : "border-[var(--border-mid)] bg-[var(--surface)]",
+          : "border-[var(--border-mid)] bg-[var(--surface)] backdrop-blur-md",
       )}
       style={{ animationDelay: "80ms" }}
       onDragEnter={(e) => { e.preventDefault(); setDragActive(true); }}

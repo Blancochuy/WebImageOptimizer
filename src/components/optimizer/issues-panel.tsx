@@ -30,7 +30,7 @@ export function IssuesPanel({ issues }: IssuesPanelProps) {
 
   return (
     <section
-      className="rise-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+      className="rise-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 backdrop-blur-md"
       style={{ animationDelay: "160ms" }}
     >
       <div className="flex items-center justify-between">

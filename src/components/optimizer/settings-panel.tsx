@@ -64,7 +64,7 @@ export function SettingsPanel({
 
   return (
     <section
-      className="rise-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+      className="rise-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 backdrop-blur-md"
       style={{ animationDelay: "140ms" }}
     >
       {/* Auto mode toggle — fixed height prevents layout jump */}

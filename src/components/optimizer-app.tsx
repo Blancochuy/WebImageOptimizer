@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useOptimizer } from "./optimizer/use-optimizer";
 import { Header } from "./optimizer/header";
 import { Footer } from "./optimizer/footer";
@@ -9,6 +9,7 @@ import { SettingsPanel } from "./optimizer/settings-panel";
 import { ProgressPanel } from "./optimizer/progress-panel";
 import { DownloadsPanel } from "./optimizer/downloads-panel";
 import { IssuesPanel } from "./optimizer/issues-panel";
+import { GLSLHills } from "./ui/glsl-hills";
 
 import type { ProcessingMetrics, ProcessingPhase } from "@/lib/types";
 
@@ -27,6 +28,7 @@ function computeProgress(metrics: ProcessingMetrics, phase: ProcessingPhase) {
 }
 
 export function OptimizerApp() {
+  const [reduceMotion, setReduceMotion] = useState(false);
   const autoStartKeyRef = useRef<string | null>(null);
   const {
     inputFiles,
@@ -71,8 +73,27 @@ export function OptimizerApp() {
 
   return (
     <main className="relative min-h-screen">
-      {/* Background texture */}
-      <div className="pointer-events-none fixed inset-0 fine-grid opacity-[0.6]" />
+      <GLSLHills isPaused={reduceMotion} />
+
+      {/* Collapsible Animation Toggle */}
+      <div className="group fixed top-6 right-6 z-50 flex items-center gap-0 overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 backdrop-blur-md shadow-sm transition-all duration-300 hover:gap-3 hover:px-4">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--accent)]">
+          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+        <div className="flex max-w-0 items-center gap-3 opacity-0 transition-all duration-300 group-hover:max-w-[120px] group-hover:opacity-100">
+          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+            Movimiento
+          </span>
+          <button
+            onClick={() => setReduceMotion(!reduceMotion)}
+            className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${!reduceMotion ? 'bg-[var(--accent)]' : 'bg-[var(--surface-muted)]'}`}
+          >
+            <div className={`absolute top-1 h-3 w-3 rounded-full bg-white transition-all ${!reduceMotion ? 'right-1' : 'left-1'}`} />
+          </button>
+        </div>
+      </div>
 
       <div className="relative mx-auto max-w-5xl px-4 py-10 md:px-8 md:py-14">
         <Header />

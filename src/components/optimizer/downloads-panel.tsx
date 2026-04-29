@@ -12,7 +12,7 @@ export function DownloadsPanel({ downloads }: DownloadsPanelProps) {
 
   return (
     <section
-      className="rise-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8"
+      className="rise-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 backdrop-blur-md"
     >
       <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
         Descargas

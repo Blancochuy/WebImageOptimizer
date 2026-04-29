@@ -50,7 +50,7 @@ export function ProgressPanel({
 
   return (
     <section
-      className="rise-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8"
+      className="rise-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 backdrop-blur-md"
       style={{ animationDelay: "100ms" }}
     >
       {/* Progress header */}

@@ -1,42 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  /* Canvas */
-  --app-bg: #f5f2ec;
-
-  /* Surfaces */
-  --surface: #ffffff;
-  --surface-raised: #fafaf9;
-  --surface-muted: rgba(60, 54, 46, 0.05);
-
-  /* Borders */
-  --border: rgba(50, 44, 36, 0.1);
-  --border-mid: rgba(50, 44, 36, 0.16);
-  --border-strong: rgba(50, 44, 36, 0.24);
-
-  /* Text */
-  --ink: #2c2926;
-  --ink-secondary: #767067;
-  --ink-muted: #a39c92;
-
-  /* Accent — iconic indigo */
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.08);
-
-  /* Semantic */
-  --danger: #a13535;
-  --danger-soft: rgba(161, 53, 53, 0.08);
-  --warning: #8c6825;
-  --warning-soft: rgba(140, 104, 37, 0.08);
-  --success: var(--accent);
-  --success-soft: var(--accent-soft);
-  --info-soft: rgba(50, 44, 36, 0.05);
+  /* ─── Modern Premium Dark Palette ─── */
+  --app-bg: #030304;
+  --surface: rgba(13, 13, 15, 0.7);
+  --surface-raised: rgba(20, 20, 24, 0.85);
+  --surface-muted: rgba(255, 255, 255, 0.03);
+  
+  --ink: #fcfcfd;
+  --ink-secondary: #94a3b8;
+  --ink-muted: #64748b;
+  
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.1);
+  
+  --border: rgba(255, 255, 255, 0.08);
+  --border-mid: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.1);
+  --danger: #f43f5e;
+  --danger-soft: rgba(244, 63, 94, 0.1);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.1);
 
   /* Elevation */
-  --shadow-sm: 0 1px 3px rgba(26, 24, 22, 0.06), 0 1px 2px rgba(26, 24, 22, 0.04);
-  --shadow-md: 0 4px 16px rgba(26, 24, 22, 0.08), 0 1px 4px rgba(26, 24, 22, 0.04);
-  --shadow-card: 0 0 0 1px var(--border), 0 2px 8px rgba(26, 24, 22, 0.06);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 0 0 1px var(--border), 0 4px 12px rgba(0, 0, 0, 0.2);
+  --glass-blur: blur(20px);
 }
 
 @theme inline {
@@ -60,8 +54,8 @@ html {
 body {
   min-height: 100dvh;
   background-color: var(--app-bg);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(255, 252, 244, 0.9) 0%, transparent 60%);
+  background-image: 
+    radial-gradient(circle at 50% -20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%);
   color: var(--ink);
 }
 
