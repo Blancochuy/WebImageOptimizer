@@ -67,10 +67,6 @@ The project is ready for Vercel deployment. Use the default Next.js build settin
 - Install command: `npm install`
 - Set `NEXT_PUBLIC_SITE_URL` in Vercel to your production URL so social image links resolve correctly.
 
-## Resumen En Espanol
+## Resumen en español
 
-Local Image Optimizer es una herramienta web para comprimir y convertir imagenes en lote directamente en el navegador. Esta pensada para preparar assets web sin subir archivos a un servidor, con soporte para JPEG, PNG, WebP, AVIF y archivos ZIP.
-
-## Portfolio Notes
-
-This project is suitable as a portfolio piece because it shows practical product thinking, browser API usage, file processing, UI state management, and deployment-ready Next.js architecture.
+Local Image Optimizer es una herramienta web para comprimir y convertir imágenes en lote directamente en el navegador. Está pensada para preparar assets web sin subir archivos a un servidor, con soporte para JPEG, PNG, WebP, AVIF y archivos ZIP.
